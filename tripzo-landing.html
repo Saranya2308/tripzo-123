@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tripzo — Travel Smarter Across India</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --bg2: #0f1628;
+    --card: #151d35;
+    --accent: #ff6b35;
+    --accent2: #00d4aa;
+    --text: #f0f4ff;
+    --muted: #8892b0;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* Glow blobs */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .blob-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; right: -100px; }
+  .blob-2 { width: 500px; height: 500px; background: var(--accent2); bottom: 100px; left: -150px; }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    background: rgba(10,15,30,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-badge {
+    background: rgba(255,107,53,0.15);
+    border: 1px solid rgba(255,107,53,0.3);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.25);
+    color: var(--accent2);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before { content: '✦'; font-size: 0.7rem; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -2px;
+    max-width: 800px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  h1 .highlight {
+    background: linear-gradient(135deg, var(--accent), #ff9a6c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    margin-top: 24px;
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  /* Search bar mockup */
+  .search-mockup {
+    margin-top: 48px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 580px;
+    width: 100%;
+    animation: fadeUp 0.6s 0.3s ease both;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .search-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .s-tab {
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .s-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .search-input-mock {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .search-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .search-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(255,107,53,0.4); }
+
+  /* Stats */
+  .stats {
+    margin-top: 56px;
+    display: flex;
+    gap: 48px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stat-num span { color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* FEATURES */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 100px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    max-width: 500px;
+    margin-bottom: 60px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,107,53,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,107,53,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 20px;
+  }
+
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .feature-card p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* COMING SOON SECTION */
+  .coming-soon {
+    position: relative;
+    z-index: 1;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 24px;
+    text-align: center;
+  }
+
+  .coming-soon h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .coming-soon p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 400px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .notify-form {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .notify-input {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .notify-input:focus { border-color: var(--accent); }
+  .notify-input::placeholder { color: var(--muted); }
+
+  .notify-btn {
+    background: linear-gradient(135deg, var(--accent), #ff9a6c);
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+  .notify-btn:hover { transform: scale(1.03); box-shadow: 0 8px 24px rgba(255,107,53,0.4); }
+
+  /* App badges */
+  .app-badges {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 24px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .badge strong { color: var(--text); font-size: 0.95rem; display: block; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 40px 24px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+  }
+
+  footer .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  footer .footer-logo span { color: var(--accent); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    nav { padding: 16px 20px; }
+    .stats { gap: 24px; }
+    .search-mockup { flex-wrap: wrap; }
+    .search-tabs { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">trip<span>zo</span></div>
+  <div class="nav-badge">Coming Soon</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">India's smartest travel companion</div>
+
+  <h1>Travel <span class="highlight">smarter,</span><br/>explore further</h1>
+
+  <p class="hero-sub">
+    Flights, trains, buses, hotels and experiences — all in one place.
+    Built for the way Indians travel.
+  </p>
+
+  <!-- Search mockup -->
+  <div class="search-mockup">
+    <div class="search-tabs">
+      <div class="s-tab active">✈ Flights</div>
+      <div class="s-tab">🏨 Hotels</div>
+      <div class="s-tab">🚌 Buses</div>
+      <div class="s-tab">🎯 Places</div>
+    </div>
+    <input class="search-input-mock" placeholder="Where to? e.g. Goa, Mumbai…" readonly/>
+    <button class="search-btn">→</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">500<span>+</span></div>
+      <div class="stat-label">Indian cities</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">10<span>k+</span></div>
+      <div class="stat-label">Hotels & stays</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100<span>%</span></div>
+      <div class="stat-label">Free to use</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-label">What we offer</div>
+  <div class="section-title">Everything your trip needs, nothing it doesn't</div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,107,53,0.12);">✈️</div>
+      <h3>Flights</h3>
+      <p>Compare prices across IndiGo, Air India, SpiceJet and more. Domestic and international — get the best fare instantly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,212,170,0.12);">🏨</div>
+      <h3>Hotels & Stays</h3>
+      <p>From budget guesthouses to luxury resorts. Filter by price, rating, and amenities across 10,000+ properties in India.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(100,149,237,0.12);">🚌</div>
+      <h3>Buses & Trains</h3>
+      <p>Book buses and check train schedules all in one place. Perfect for exploring destinations only reachable by road.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,200,50,0.12);">🗺️</div>
+      <h3>Places & Experiences</h3>
+      <p>Discover tours, activities, and hidden gems at your destination. Curated experiences for every type of traveller.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(255,107,53,0.12);">💸</div>
+      <h3>Best Price Always</h3>
+      <p>We compare across MakeMyTrip, Goibibo, Booking.com and more so you never overpay for your trip.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:rgba(0,212,170,0.12);">📱</div>
+      <h3>Built for Mobile</h3>
+      <p>Designed from the ground up for smartphones. Fast, intuitive, and works even on slow connections.</p>
+    </div>
+  </div>
+</div>
+
+<!-- COMING SOON / NOTIFY -->
+<section class="coming-soon">
+  <div class="nav-badge" style="display:inline-block;margin-bottom:24px;">🚀 Launching Soon</div>
+  <h2>Be the first to<br/>explore with Tripzo</h2>
+  <p>Drop your email and we'll notify you the moment we go live on Android & iOS.</p>
+
+  <div class="notify-form">
+    <input class="notify-input" type="email" placeholder="yourname@email.com"/>
+    <button class="notify-btn">Notify Me</button>
+  </div>
+
+  <div class="app-badges">
+    <div class="badge">
+      <span>🤖</span>
+      <div><strong>Google Play</strong>Coming soon</div>
+    </div>
+    <div class="badge">
+      <span>🍎</span>
+      <div><strong>App Store</strong>Coming soon</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">trip<span>zo</span></div>
+  <p>© 2026 Tripzo. Built with ❤️ for Indian travellers.</p>
+  <p style="margin-top:8px;">
+    <a href="#" style="color:var(--muted);text-decoration:none;margin:0 12px;">Privacy Policy</a>
+    <a href="#" style="color:var(--muted);text-decoration:none;margin:0 12px;">Terms of Use</a>
+    <a href="#" style="color:var(--muted);text-decoration:none;margin:0 12px;">Contact</a>
+  </p>
+</footer>
+
+<script>
+  // Tab switching in search mockup
+  document.querySelectorAll('.s-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+
+  // Notify button
+  document.querySelector('.notify-btn').addEventListener('click', () => {
+    const input = document.querySelector('.notify-input');
+    if (input.value && input.value.includes('@')) {
+      document.querySelector('.notify-btn').textContent = '✓ You\'re on the list!';
+      document.querySelector('.notify-btn').style.background = 'var(--accent2)';
+      input.value = '';
+    } else {
+      input.style.borderColor = 'var(--accent)';
+      input.placeholder = 'Please enter a valid email';
+    }
+  });
+</script>
+
+</body>
+</html>
